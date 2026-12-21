@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>GOGO DIDN’T GO TO CHINA</title>
+  <link rel="stylesheet" href="style.css">
+
+  <!-- three.js is loaded from a CDN, so there is nothing to install -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <canvas id="c"></canvas>
+
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <div id="leftHud">
+      <div id="days"></div>
+      <div id="keys">FINAL KEY <span id="keyCount">0</span>/1</div>
+      <div id="missions">
+        <div class="m-label">OBJECTIVE <span id="mCount"></span></div>
+        <div id="mTitle"></div>
+        <div id="mDesc"></div>
+        <div id="mBar" class="hidden"><div></div></div>
+        <div id="mHint"></div>
+      </div>
+      <div id="inv"></div>
+      <div id="codeHud"></div>
+    </div>
+    <div id="waypoint" class="hidden"><div class="wp-dia"></div><div class="wp-txt"></div></div>
+    <div id="toast"><div class="t-top"></div><div class="t-main"></div></div>
+    <div id="journal" class="hidden">
+      <h2>MISSION LOG</h2>
+      <ol id="jList"></ol>
+      <p class="j-foot">hold [J] log &nbsp;·&nbsp; [H] hint &nbsp;·&nbsp; [G] waypoint on/off</p>
+    </div>
+    <div id="batWrap"><div id="bat"></div></div>
+    <div id="staminaWrap"><div id="stamina"></div></div>
+    <div id="msg"></div>
+    <div id="prompt"></div>
+    <div id="alertWrap"><span>NOTICED</span><div id="alertBar"></div></div>
+    <div id="cross"></div>
+    <div id="flashState">[F] FLASHLIGHT</div>
+  </div>
+
+  <!-- Phone controls -->
+  <div id="touch" class="hidden">
+    <div id="touchZone"></div>
+    <div id="stick" class="hidden"><div id="knob"></div></div>
+    <button type="button" class="t-use" data-key="KeyE">USE</button>
+    <button type="button" class="t-light" data-key="KeyF">LIGHT</button>
+    <button type="button" class="t-run" data-key="ShiftLeft" data-toggle>RUN</button>
+    <button type="button" class="t-crouch" data-key="KeyC" data-toggle>CROUCH</button>
+    <button type="button" class="t-hint" data-key="KeyH">HINT</button>
+    <button type="button" class="t-log" data-key="KeyJ">LOG</button>
+    <button type="button" class="t-map" data-key="KeyG">MAP</button>
+    <button type="button" class="t-pause" data-key="Escape">PAUSE</button>
+    <button type="button" id="fullBtn" class="t-full">FULL</button>
+  </div>
+
+  <!-- Keypad Overlay (Basement Vault Lock) -->
+  <div id="keypadOverlay" class="hidden">
+    <div class="kp-box">
+      <div class="kp-head">VAULT LOCK</div>
+      <div class="kp-screen" id="kpScreen">----</div>
+      <div class="kp-grid">
+        <button type="button" data-k="1">1</button>
+        <button type="button" data-k="2">2</button>
+        <button type="button" data-k="3">3</button>
+        <button type="button" data-k="4">4</button>
+        <button type="button" data-k="5">5</button>
+        <button type="button" data-k="6">6</button>
+        <button type="button" data-k="7">7</button>
+        <button type="button" data-k="8">8</button>
+        <button type="button" data-k="9">9</button>
+        <button type="button" data-k="C" class="kp-fn">CLR</button>
+        <button type="button" data-k="0">0</button>
+        <button type="button" data-k="E" class="kp-fn kp-ok">OK</button>
+      </div>
+      <button type="button" id="kpClose" class="kp-close">[ESC] STEP BACK</button>
+    </div>
+  </div>
+
+  <!-- Screen effects -->
+  <div id="slits" class="hidden"></div>
+  <div id="vignette"></div>
+  <div id="grain"></div>
+  <div id="flashFx"></div>
+
+  <!-- Menus -->
+  <div id="overlay">
+    <div class="panel">
+      <h1 id="title">GOGO</h1>
+      <p id="subtitle">He lives in the house. He has been waiting for you.</p>
+      <div id="details">
+        <p class="story">GOGO only wanted to go to <b>China</b>. He asked you for help — for money — and you walked away. He missed his flight, lost his mind, and became something else. Now he is hunting you through the dark house. <i>He wants his money.</i></p>
+        <p>Find the <b>crowbar</b>, descend the <b>kitchen stairs</b> into the <b>basement</b>, pry open the <b>locked cabinet</b> for a <b>fuse</b>, power the <b>vault lock</b>, track down the <b>4-digit code</b> on the walls, take the <b>final key</b>, restart the <b>generator</b> (hold E — loud!), and escape through the <b>front door</b>.</p>
+        <ul>
+          <li><b>W A S D</b> move &nbsp; <b>Mouse</b> look</li>
+          <li><b>Shift</b> sprint (tires you out) &nbsp; <b>C</b> hold to crouch</li>
+          <li><b>F</b> flashlight &nbsp; <b>E</b> interact / hide in wardrobes</li>
+          <li><b>J</b> hold for mission log &nbsp; <b>H</b> hint &nbsp; <b>G</b> waypoint on/off</li>
+        </ul>
+        <p class="story"><b>You have 3 days.</b> Every time Gogo catches you costs one day (your progress is kept). Lose all 3 and the game starts over.</p>
+        <p class="tip">He only sees in front of him — but he hears you, sees your light, and learns where you hide. Hide out of his sight, or he will find you.<br>Running is loud. Light draws his eyes. Crouching in the dark keeps you hidden.<br>Headphones recommended.</p>
+      </div>
+      <div id="loadWrap"><div id="loadBar"></div></div>
+      <div id="loadText">Loading Gogo…</div>
+      <div id="device">
+        <p>Where are you playing?</p>
+        <button type="button" id="pickPc">COMPUTER</button>
+        <button type="button" id="pickPhone">PHONE</button>
+        <p class="phone-tip">Left thumb moves, right thumb looks. Turn your phone sideways.</p>
+      </div>
+      <button id="startBtn" disabled>ENTER THE HOUSE</button>
+      <div id="soundHint">🔊 Music plays automatically. If it is silent, click or press any key once (browsers block autoplay) — headphones recommended</div>
+    </div>
+  </div>
+
+  <script type="module" src="game.js"></script>
+</body>
+</html>
